@@ -1,0 +1,269 @@
+<title>Social Job Crawler Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
+<style>
+/* Layout: single reading column, wide tables scroll in place; pipeline on top, details below */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --fg:#1b2130; --muted:#5b6478; --line:#dde1e8;
+  --accent:#c2410c; --accent-soft:#fdeee5; --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+  --code-bg:#eef0f4;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151c; --surface:#1a1f29; --fg:#e6e9ef; --muted:#9aa3b5; --line:#2c3341;
+  --accent:#fb923c; --accent-soft:#3a2416; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  --code-bg:#222836; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#12151c; --surface:#1a1f29; --fg:#e6e9ef; --muted:#9aa3b5; --line:#2c3341;
+  --accent:#fb923c; --accent-soft:#3a2416; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  --code-bg:#222836; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:48px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:2.3rem}
+h2{font-size:1.5rem;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:1.1rem}
+p{margin:0;max-width:68ch}
+section{display:flex;flex-direction:column;gap:16px}
+.eyebrow{font:500 .75rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:1.08rem;color:var(--muted)}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+code{background:var(--code-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code-bg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:0;font:13px/1.55 var(--f-mono)}
+pre code{background:none;padding:0}
+ul,ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.skill{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.skill .cmd{font:600 1rem var(--f-mono);color:var(--accent)}
+.skill dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.88rem}
+.skill dt{color:var(--muted)}
+.skill dd{margin:0;min-width:0}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:560px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 .72rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--code-bg)}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font:500 .72rem var(--f-mono);padding:2px 8px;border-radius:99px;white-space:nowrap;border:1px solid currentColor}
+.keep{color:var(--ok)} .maybe{color:var(--warn)} .drop{color:var(--bad)}
+.callout{background:var(--accent-soft);border-left:3px solid var(--accent);padding:14px 16px;border-radius:0 8px 8px 0;display:flex;flex-direction:column;gap:6px}
+.phases{display:flex;flex-direction:column;gap:12px;list-style:none;padding:0}
+.phases li{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:baseline}
+.phases .ph{font:500 .78rem var(--f-mono);color:var(--accent)}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.q .def{font-size:.86rem;color:var(--muted)}
+.mermaid{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto}
+@media (max-width:520px){h1{font-size:1.8rem}.phases li{grid-template-columns:1fr;gap:2px}}
+</style>
+
+<main>
+<header style="display:flex;flex-direction:column;gap:12px">
+  <span class="eyebrow">Skill plan · draft 6 · Phases 1–4 built · 3 Dec 2026</span>
+  <h1>Social Job Crawler</h1>
+  <p class="lede">Most good leads never hit LinkedIn Jobs. They live in a recruiter's LinkedIn post, a "my team is hiring, DM me" thread from someone already working abroad, an X post, or straight on a company's careers page. This plan turns that into three Claude Code skills that find those leads, drop the noise, and hand you a short daily list.</p>
+  <p class="lede">Nothing is hard-coded to one person. Roles, locations, languages and where results land all come from a <code>profile.md</code> that a short setup interview writes, so anyone can install the skills and get their own feed.</p>
+</header>
+
+<section>
+  <h2>The shape of it</h2>
+  <p>Two collectors, one shared store, one daily runner. Social sources need your logged-in browser; career pages don't, because most companies sit on an ATS with a public JSON feed.</p>
+<pre class="mermaid">
+flowchart LR
+  P[profile.md<br/>roles, keywords, regions] --> S
+  P --> C
+  S["/scan-social<br/>LinkedIn posts · X · Threads<br/>(Claude in Chrome, your session)"] --> J[(data/jobs.csv<br/>dedupe by URL)]
+  C["/scan-careers<br/>companies.csv → ATS JSON<br/>(stdlib Python, no browser)"] --> J
+  U["/job-hunt setup<br/>interview"] --> P
+  J --> H["/job-hunt<br/>run both · score · digest"]
+  H --> D[digests/YYYY-MM-DD.md]
+  H --> O["optional sinks<br/>Google Sheet · your own"]
+</pre>
+</section>
+
+<section>
+  <h2>The three skills</h2>
+  <div class="skills">
+    <div class="skill">
+      <span class="cmd">/scan-social</span>
+      <p>Searches LinkedIn content, X and Threads for hiring posts, reads each post, classifies it, and appends real leads.</p>
+      <dl>
+        <dt>Args</dt><dd><code>linkedin|x|threads|all</code>, <code>--since 24h</code></dd>
+        <dt>Tools</dt><dd>Claude in Chrome (your real logins)</dd>
+        <dt>Output</dt><dd>new rows in <code>jobs.csv</code></dd>
+        <dt>Files</dt><dd><code>references/linkedin.md</code>, <code>x.md</code>, <code>threads.md</code>, <code>classify.md</code></dd>
+      </dl>
+    </div>
+    <div class="skill">
+      <span class="cmd">/scan-careers</span>
+      <p>Pulls open roles from each company in <code>companies.csv</code>, filters by your profile, appends anything not seen before.</p>
+      <dl>
+        <dt>Args</dt><dd><code>--company stripe</code> (optional), <code>add &lt;url&gt;</code></dd>
+        <dt>Tools</dt><dd><code>scripts/fetch_ats.py</code> (stdlib only); WebFetch fallback for custom pages</dd>
+        <dt>Output</dt><dd>new rows in <code>jobs.csv</code></dd>
+        <dt>Bonus</dt><dd><code>add &lt;url&gt;</code> detects the ATS and slug for you</dd>
+      </dl>
+    </div>
+    <div class="skill">
+      <span class="cmd">/job-hunt</span>
+      <p>The one you actually run. First run interviews you and writes <code>profile.md</code>. After that it calls both scanners, scores new rows 0–100, writes a digest and pushes new rows to your chosen sinks.</p>
+      <dl>
+        <dt>Args</dt><dd><code>setup</code>, <code>--quick</code> (careers only), <code>--social-only</code></dd>
+        <dt>Tools</dt><dd>the two skills above; Sheets / Telegram / Notion connectors if picked; local scheduled task</dd>
+        <dt>Output</dt><dd><code>digests/2026-12-03.md</code> + sinks</dd>
+        <dt>Status</dt><dd>you mark rows <code>saved / applied / skip</code></dd>
+      </dl>
+    </div>
+  </div>
+  <p class="mono" style="color:var(--muted)">Why not one skill per platform: the loop is the same everywhere (search → read → classify → append). Platform quirks go in reference files the one skill loads on demand. Split later only if a platform grows its own logic.</p>
+</section>
+
+<section>
+  <h2>What counts as a lead</h2>
+  <p>The classifier in <code>classify.md</code> is the core of the whole thing. Every post gets one label.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Label</th><th>Looks like</th><th>Keep?</th></tr></thead>
+    <tbody>
+      <tr><td><b>hr_post</b></td><td>Recruiter, HR or hiring manager: "we're hiring", "open role", "join my team", often with a form or email instead of a LinkedIn Jobs link</td><td><span class="pill keep">keep</span></td></tr>
+      <tr><td><b>insider_referral</b></td><td>Someone already working remote or abroad: "my company in Berlin is hiring", "DM me for a referral", "we sponsor visas", "relocation package"</td><td><span class="pill keep">keep, boost</span></td></tr>
+      <tr><td><b>roundup</b></td><td>"10 remote iOS roles this week" lists. Kept, then each linked role is expanded into its own row</td><td><span class="pill maybe">expand</span></td></tr>
+      <tr><td><b>seeker</b></td><td>"#OpenToWork", "looking for my next role"</td><td><span class="pill drop">drop</span></td></tr>
+      <tr><td><b>bait</b></td><td>"Comment INTERESTED and I'll DM you", course or coaching sellers, follower farming</td><td><span class="pill drop">drop</span></td></tr>
+      <tr><td><b>scam</b></td><td>Pay-to-apply, Telegram-only contact, "earn $500/day from home", vague company</td><td><span class="pill drop">drop + flag</span></td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Abroad / remote signals</b> the scorer looks for: <code>visa sponsorship</code>, <code>relocation</code>, <code>remote (APAC)</code>, <code>work from anywhere</code>, a named city abroad, a timezone overlap window, and the author's own profile location if it differs from the company's.</p>
+</section>
+
+<section>
+  <h2>Platform playbooks</h2>
+  <p>Queries are generated from <code>profile.md</code>: every role keyword is crossed with the hiring phrases and location signals, in each language the profile lists. The examples below use an iOS profile.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Source</th><th>How</th><th>Query patterns</th></tr></thead>
+    <tbody>
+      <tr><td><b>LinkedIn posts</b></td><td><code>/search/results/content/?keywords=…&amp;datePosted="past-24h"&amp;sortBy="date_posted"</code>, scroll 2–3 screens, open "…more" on each post</td><td><code>"hiring" AND iOS AND (remote OR relocation)</code><br><code>"my team is hiring" swift</code><br><code>"visa sponsorship" iOS</code><br><code>"DM me" referral "iOS engineer"</code></td></tr>
+      <tr><td><b>X</b></td><td><code>x.com/search?q=…&amp;f=live</code> (Latest tab). Paid API skipped, browser is free</td><td><code>(hiring OR "we're hiring" OR "join us") (iOS OR swift) (remote OR relocation) -filter:retweets since:2026-12-02</code></td></tr>
+      <tr><td><b>Threads</b></td><td><code>threads.net/search?q=…</code>, Recent tab. Weakest search of the three, so fewer, broader queries</td><td><code>hiring iOS remote</code><br><code>lowongan iOS</code></td></tr>
+      <tr><td><b>Bahasa (any platform)</b></td><td>Turned on by <code>languages: [en, id]</code>. Phrase list lives in <code>references/phrases.md</code>, one block per language, so adding another language is a text edit</td><td><code>lowongan</code>, <code>kami membuka</code>, <code>dicari</code>, <code>sedang mencari</code>, <code>loker</code>, <code>WFH</code>, <code>remote dari Indonesia</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Career pages</h2>
+  <p>Most tech companies host jobs on an ATS that exposes a public JSON feed. One small script covers almost all of them; WebFetch handles the rest.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>ATS</th><th>Feed</th></tr></thead>
+    <tbody>
+      <tr><td>Greenhouse</td><td><code>boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true</code></td></tr>
+      <tr><td>Lever</td><td><code>api.lever.co/v0/postings/{slug}?mode=json</code></td></tr>
+      <tr><td>Ashby</td><td><code>api.ashbyhq.com/posting-api/job-board/{slug}</code></td></tr>
+      <tr><td>Workable</td><td><code>apply.workable.com/api/v1/widget/accounts/{slug}</code></td></tr>
+      <tr><td>SmartRecruiters</td><td><code>api.smartrecruiters.com/v1/companies/{slug}/postings</code></td></tr>
+      <tr><td>Anything else</td><td>WebFetch the careers URL and let Claude extract roles</td></tr>
+    </tbody>
+  </table></div>
+  <p>Bonus source: when a social post names a company, <code>/scan-social</code> can offer to add it to <code>companies.csv</code>, so the watch list grows on its own.</p>
+</section>
+
+<section>
+  <h2>Files and data</h2>
+<pre><code>SocmedJobCrawler/
+├── profile.md              # written by /job-hunt setup; source of all queries
+├── companies.csv           # name, ats, slug, careers_url
+├── data/jobs.csv           # the one store; URL is the dedupe key
+├── digests/2026-12-03.md
+├── scripts/jobs.py         # the store: add (dedupe) / list / update / digest, shared by every scanner
+├── scripts/score.py        # the rubric as code; Claude only reviews leads scoring 50+
+├── tests/test_pipeline.py  # self-check: python3 tests/test_pipeline.py
+└── .claude/skills/
+    ├── scan-social/   SKILL.md + scripts/{linkedin,x,threads}.js + references/{linkedin,x,threads,classify,phrases}.md
+    ├── scan-careers/  SKILL.md + scripts/fetch_ats.py
+    └── job-hunt/      SKILL.md</code></pre>
+  <h3>profile.md (example, written by setup)</h3>
+<pre><code>---
+roles: [iOS Engineer, Swift, Mobile Engineer, Android, Flutter, Software Engineer]
+role_priority: [iOS, Mobile, Software]      # scorer boosts earlier entries
+seniority: [mid, senior]
+based_in: Indonesia
+want:
+  remote_from_home: true                    # remote-global, remote-APAC
+  relocation_with_visa: true
+  local: [Jakarta]                          # onsite/hybrid at home
+languages: [en, id]
+exclude: [crypto gambling, unpaid, internship]
+sources: [linkedin, x, threads, careers]
+sinks: [csv, gsheet]
+gsheet_id: 1Xot…                            # written on first sheet push
+gsheet_id:                                  # filled only if gsheet is picked
+---
+Free-text notes Claude reads too: "prefer product companies over agencies".</code></pre>
+  <h3>Where results land</h3>
+  <p><code>data/jobs.csv</code> is always written: it's the dedupe memory, so a lead is never shown twice. On top of it, <code>sinks</code> lets each user send new rows elsewhere. Each sink is a short section in <code>job-hunt/SKILL.md</code> that uses a connector the user already has, no extra code.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Sink</th><th>What happens</th><th>Needs</th></tr></thead>
+    <tbody>
+      <tr><td><code>csv</code></td><td>Rows appended, digest written to <code>digests/</code></td><td>Nothing (default)</td></tr>
+      <tr><td>your own</td><td><code>scripts/&lt;name&gt;.py</code>, called when <code>&lt;name&gt;</code> is in <code>sinks</code>; uses <code>jobs.py list --unsynced</code> / <code>synced</code></td><td>Your script</td></tr>
+      <tr><td><code>gsheet</code> ✓</td><td>New rows appended to the "Job leads" sheet, best first. One-way: edits in the sheet are not read back</td><td>Google Sheets + Drive connectors</td></tr>
+    </tbody>
+  </table></div>
+  <h3>jobs.csv columns</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Column</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><code>url</code></td><td>post or job URL (dedupe key)</td></tr>
+      <tr><td><code>source</code> · <code>label</code></td><td>linkedin · insider_referral</td></tr>
+      <tr><td><code>found_at</code> · <code>posted_at</code></td><td>2026-12-03 · 2026-12-02 (relative "1d" converted)</td></tr>
+      <tr><td><code>author</code> · <code>author_title</code></td><td>name · "Senior iOS @ Company, Amsterdam"</td></tr>
+      <tr><td><code>company</code> · <code>role</code> · <code>seniority</code></td><td>Company · iOS Engineer · senior</td></tr>
+      <tr><td><code>location</code> · <code>remote</code></td><td>Amsterdam · remote-global | remote-region | hybrid | onsite</td></tr>
+      <tr><td><code>visa_reloc</code></td><td>visa+relocation | relocation | none | unknown</td></tr>
+      <tr><td><code>apply_via</code></td><td>link | DM | email | form | comment</td></tr>
+      <tr><td><code>score</code> · <code>why</code></td><td>82 · "senior iOS, visa sponsor, posted by EM"</td></tr>
+      <tr><td><code>synced</code></td><td>gsheet</td></tr>
+      <tr><td><code>status</code></td><td>new | saved | applied | skip</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Guardrails</h2>
+  <div class="callout">
+    <b>Your LinkedIn and X accounts are the asset at risk.</b>
+    <p>Automated browsing breaks both platforms' terms, and aggressive scraping gets accounts restricted. The skill stays small on purpose.</p>
+  </div>
+  <ul>
+    <li>Read-only. It never likes, comments, connects, DMs or applies. It drafts a DM for you to send yourself.</li>
+    <li>Human pace: about 5 queries per platform per run, 2–3 scrolls each, a pause between pages, at most once or twice a day.</li>
+    <li>Runs in your own Chrome with your own session. No password handling, no cookie export, no headless farms.</li>
+    <li>Stops and tells you on any CAPTCHA, checkpoint or "unusual activity" page. Never tries to get past it.</li>
+    <li>Career feeds are public APIs, so <code>/scan-careers</code> has none of these limits.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Build order</h2>
+  <ol class="phases">
+    <li><span class="ph">Phase 1 ✓</span><span><b>/job-hunt setup + /scan-careers.</b> Built and tested against live Greenhouse, Lever, Ashby, Workable and SmartRecruiters feeds. Every scanner writes into one shared store through <code>scripts/jobs.py</code>.</span></li>
+    <li><span class="ph">Phase 2 ✓</span><span><b>/scan-social for LinkedIn.</b> Built and tested live: 3 queries kept 13 leads out of about 45 posts. Findings: allow only one <code>OR</code> group per query, use relevance sort (Latest is mostly spam), and Bahasa queries find the most Jakarta roles. Post links come from the post's own "Copy link" menu, with the clipboard intercepted.</span></li>
+    <li><span class="ph">Phase 3 ✓</span><span><b>X and Threads added</b> to the same skill. X found 1 lead in 3 searches. Use role phrases like "iOS developer" (bare "swift" matches noise), and skip Bahasa searches there (micro-task spam). Threads found nothing in 3 searches, so it's capped at 2 per run. Where another Chrome extension blocks page scripts, both fall back to reading page text and links.</span></li>
+    <li><span class="ph">Phase 4 ✓</span><span><b>Daily schedule.</b> The local task "Daily job hunt" runs <code>/job-hunt</code> every day at 08:00 while the app is open, and writes <code>digests/YYYY-MM-DD.md</code>. Unattended runs never ask questions, skip any platform that needs a login, and stay read-only.</span></li>
+    <li><span class="ph">Phase 5 ✓</span><span><b>Sinks.</b> Google Sheet, plus your own sink scripts. Each row records which sinks have it (<code>synced</code> column), so every sink only gets new rows. Telegram and Notion when someone asks.</span></li>
+    <li><span class="ph">Later</span><span>Package the three skills as a plugin so others can install them. Hand top leads to resume and cover-letter skills.</span></li>
+  </ol>
+</section>
+
+<section id="questions">
+  <h2>Decisions</h2>
+  <div class="q"><b>Roles and locations come from each user's profile</b><span class="def">Not hard-coded. Setup offers iOS, mobile and broader software roles, and remote-from-home, relocation with visa, and local onsite as choices.</span></div>
+  <div class="q"><b>CSV by default, other destinations optional</b><span class="def"><code>jobs.csv</code> always (dedupe), plus Google Sheets or your own script via <code>sinks</code>.</span></div>
+  <div class="q"><b>English and Bahasa Indonesia</b><span class="def">Both on by default for Indonesia-based users; languages are a profile setting.</span></div>
+  <h3>Still open</h3>
+  <div class="q"><b>How often should it run?</b><span class="def">Default: on demand first, daily scheduled run once the classifier is tuned.</span></div>
+  <div class="q"><b>Starting list of companies to watch?</b><span class="def">Default: setup proposes 20 remote-friendly companies that hire in the user's region, and the user prunes.</span></div>
+  <div class="q"><b>Personal tool or shareable plugin?</b><span class="def">Default: build in this folder first, package as a plugin once it works.</span></div>
+</section>
+</main>

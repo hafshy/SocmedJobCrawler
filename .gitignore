@@ -1,0 +1,9 @@
+.env
+profile.md
+data/
+digests/
+__pycache__/
+*.tmp
+.DS_Store
+.claude/settings.local.json
+companies.csv
