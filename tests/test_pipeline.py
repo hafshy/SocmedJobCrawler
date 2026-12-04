@@ -107,7 +107,7 @@ def test_opps():
     p = so.parse_profile("""---
 kinds: [scholarship, fellowship]
 citizenship: Indonesia
-gpa: 3.04
+gpa: 3.2
 degree_levels: [masters]
 funding: [full]
 fields: [computer science, hci, digital product]
