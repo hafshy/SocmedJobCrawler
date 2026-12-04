@@ -100,8 +100,47 @@ notes""")
     assert s(role="iOS Engineer", location="Berlin", label="aggregator") == 40 + 15 + 10 - 10
 
 
+def test_opps():
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import score_opps as so
+    from datetime import date
+    p = so.parse_profile("""---
+kinds: [scholarship, fellowship]
+citizenship: Indonesia
+gpa: 3.04
+degree_levels: [masters]
+funding: [full]
+fields: [computer science, hci, digital product]
+fellowship_fields: [technology, education]
+destinations: [australia, united kingdom]
+exclude: [undergraduate]
+---""")
+    today = date(2026, 12, 4)
+    s = lambda **r: so.score(r, p, today)[0]
+    full = dict(kind="scholarship", name="Australia Awards", degree_levels="masters", funding="full",
+                citizenships="Indonesia|Vietnam", fields="Computer Science|Engineering", country="Australia",
+                deadline="2027-04-30")
+    assert s(**full) == 25 + 25 + 15 + 20 + 10 + 5
+    assert s(**{**full, "deadline": "2026-11-01"}) == 0                      # closed
+    assert s(**{**full, "deadline": "2026-11-01", "next_open": "Feb 2027"}) == 100 - 5
+    assert s(**{**full, "citizenships": "Vietnam"}) == 0                      # not eligible
+    assert s(**{**full, "citizenships": "all"}) == 100
+    assert s(**{**full, "degree_levels": "phd"}) == 0
+    assert s(**{**full, "min_gpa": "3.5"}) == 0
+    assert s(**{**full, "name": "Undergraduate Award"}) == 0
+    assert s(kind="fellowship", name="X", funding="full", fields="Technology", country="Global") == 25 + 25 + 5 + 20 + 10
+    assert s(kind="job", name="X") == 0
+    with tempfile.TemporaryDirectory() as d:
+        env = {**os.environ, "OPPS_CSV": os.path.join(d, "o.csv")}
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "opps.py"), "add"], env=env, text=True,
+                           input=json.dumps({"url": "https://a.org/x?utm_source=li", "kind": "fellowship", "name": "X"}),
+                           capture_output=True, check=True)
+        assert json.loads(r.stdout)["url"] == "https://a.org/x" and "kind" in open(env["OPPS_CSV"]).readline()
+
+
 if __name__ == "__main__":
     test_store()
     test_heuristics()
     test_score()
+    test_opps()
     print("ok")

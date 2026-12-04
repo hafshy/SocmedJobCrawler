@@ -7,3 +7,5 @@ __pycache__/
 .DS_Store
 .claude/settings.local.json
 companies.csv
+opportunities.md
+programs.csv
