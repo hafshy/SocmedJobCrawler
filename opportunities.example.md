@@ -3,9 +3,9 @@ kinds: [scholarship, fellowship]
 citizenship: Indonesia
 degree_levels: [masters]
 funding: [full]
-gpa: 3.04
-english: IELTS (band not set)
-work_years: 2
+gpa: 3.5
+english: IELTS 7.0
+work_years: 3
 start_year: 2027
 fields: [computer science, informatics, computing, software, information technology, hci, human-computer interaction, interaction design, digital product, product management, innovation management, innovation, technology management, entrepreneurship]
 fellowship_fields: [technology, digital, education, sustainability, climate]
